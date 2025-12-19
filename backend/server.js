@@ -1,3 +1,4 @@
+// server.js
 const express = require("express");
 const cors = require("cors");
 const axios = require("axios");
@@ -6,8 +7,13 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Webhook direto no código (não usa variável de ambiente)
 const WEBHOOK_URL = "https://discordapp.com/api/webhooks/1451365634838630431/XgSjwZa8UpqcaNQnfAJnhw6Q3CvY6y0DYYaF1Wb-H7ilMin1ak2c9fRQRf1zm_5D_9sM";
 
+// Health check para Render
+app.get("/healthz", (req, res) => res.send("OK"));
+
+// Endpoint do formulário
 app.post("/edital", async (req, res) => {
   const d = req.body;
 
@@ -36,11 +42,13 @@ app.post("/edital", async (req, res) => {
     await axios.post(WEBHOOK_URL, { embeds: [embed] });
     res.status(200).json({ ok: true });
   } catch (err) {
-    console.error(err);
+    console.error("Erro ao enviar para o Discord:", err);
     res.status(500).json({ error: "Erro ao enviar para o Discord" });
   }
 });
 
-app.listen(3001, () => {
-  console.log("Backend rodando em http://localhost:3001");
+// Usa porta do Render ou 3001 local
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => {
+  console.log(`Backend rodando em http://localhost:${PORT}`);
 });
